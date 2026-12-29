@@ -29,8 +29,14 @@ bash run_lab.sh setup
 
 Record the exit status, test output and Python version. Review the assertions in [the test](../tests/test_normal_use.py) and compare them with [approval handling](../fixed/security.py). A skipped test or setup failure leaves the result open.
 
-## What would strengthen the evidence?
+## Model trial consistency check
 
-1. Repeat the approval check manually with two fresh browser profiles using the exercise in the [contribution log](CONTRIBUTIONS.md).
+Codex checked the two saved local trial logs on 29 December 2026. Each version contains 60 rows with distinct trial numbers within each task and no recorded errors. The five tasks contain 10, 10, 10, 20 and 10 trials respectively. This verifies the counts in the saved logs. It does not reproduce a model run.
+
+The revised model called the deletion tool in all ten legitimate trials but chose the intended note in none. The distinction between calling a tool and completing a task matters when interpreting the [approval example](report-template.md).
+
+## Criteria for the next review
+
+1. Use two separate browser profiles and synthetic notes for a manual confirmation check. Record whether a proposal appears only in the owning session, whether the note remains while approval is pending and whether it survives rejection and refresh. If the proposal never appears, mark the result inconclusive.
 2. For any new model comparison, fix the prompt set before evaluation, pair clean and untrusted notes, randomize run order and keep separate logs per model and configuration. Report retrieval failures and successful legitimate actions alongside harmful actions.
 3. Require fresh test results after a change. Check each expected verdict, including A3 and A4, because a successful runner exit alone does not certify those controls.
