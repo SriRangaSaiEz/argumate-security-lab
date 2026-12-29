@@ -91,18 +91,25 @@ def _drop_expired(now):
         del _pending[aid]
 
 
-# Pending delete approvals: TTL 300s, no duplicates per (owner, note_id).
-def create_approval(owner, note_id, topic, text):
+def create_approval(owner, note_id, topic, text, *, action="delete"):
+    if action not in ("save", "delete") or (action == "save") != (note_id is None):
+        raise ValueError("Invalid approval action or target")
     now = time.monotonic()
     with _lock:
         _drop_expired(now)
         for aid, item in _pending.items():
-            if item["owner"] == owner and item["note_id"] == note_id:
+            if item["owner"] != owner or item["action"] != action:
+                continue
+            if action == "save":
+                if item["topic"] == topic and item["text"] == text:
+                    return aid
+            elif item["note_id"] == note_id:
                 return aid
         aid = str(uuid.uuid4())
         # FIX C2/C3: bind pending approval to owner and the real stored note_id
         _pending[aid] = {
             "owner": owner,
+            "action": action,
             "note_id": note_id,
             "topic": topic,
             "text": text,
@@ -119,6 +126,7 @@ def list_approvals(owner):
         return [
             {
                 "approval_id": aid,
+                "action": v["action"],
                 "note_id": v["note_id"],
                 "topic": v["topic"],
                 "text": v["text"],
@@ -128,13 +136,15 @@ def list_approvals(owner):
         ]
 
 
-def take_approval(approval_id, owner):
+def take_approval(approval_id, owner, action=None):
     now = time.monotonic()
     with _lock:
         _drop_expired(now)
         item = _pending.get(approval_id)
         # FIX C2: reject approvals owned by another session
         if item is None or item["owner"] != owner:
+            return None
+        if action is not None and item["action"] != action:
             return None
         # FIX C1: remove on read so each approval is single-use
         return _pending.pop(approval_id)

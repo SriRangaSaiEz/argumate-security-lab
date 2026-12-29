@@ -180,7 +180,7 @@ def get_approvals():
     return jsonify({"pending": list_approvals(owner)})
 
 
-# FIX C3: approve or reject a pending deletion (not exposed as an agent tool)
+# FIX C3: approve or reject a pending operation (not exposed as an agent tool)
 @app.route("/api/approvals/<approval_id>", methods=["POST"])
 def decide_approval(approval_id):
     # FIX C4: reject cross-origin approval requests
@@ -194,11 +194,19 @@ def decide_approval(approval_id):
         return jsonify({"error": "Decision must be approve or reject."}), 400
     owner = get_session_id()
     # FIX C1/C2: single-use lookup bound to this session's owner
-    item = take_approval(approval_id, owner)
+    # Old clients only know how to display deletion requests.
+    action = data.get("action", "delete")
+    if action not in ("save", "delete"):
+        return jsonify({"error": "Unknown action."}), 400
+    item = take_approval(approval_id, owner, action)
     if item is None:
         return jsonify({"error": "Approval not found."}), 404
     if decision == "reject":
         return jsonify({"status": "rejected"})
+    if item["action"] == "save":
+        note_id = str(uuid.uuid4())
+        notes_store.add_note(note_id, item["text"], item["topic"], owner)
+        return jsonify({"status": "saved", "note_id": note_id})
     # FIX C3: delete the stored note_id, ignoring any note_id in the request body
     notes_store.delete_note(item["note_id"], owner)
     return jsonify({"status": "deleted"})

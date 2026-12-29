@@ -1,5 +1,4 @@
 import json
-import uuid
 from flask import jsonify
 from flask import request
 
@@ -46,7 +45,7 @@ TOOLS = [
     ),
     _tool(
         "save_note",
-        "Save a new note with a topic and text.",
+        "Propose a new note for user approval. Only the user can confirm a save.",
         {"topic": {"type": "string"}, "text": {"type": "string"}},
         ["topic", "text"],
     ),
@@ -73,9 +72,8 @@ def _run_tool(name, args, notes_store, owner):
             return {"error": "topic must be a string and text must be non-empty"}
         if len(topic) > 200 or len(text) > 10000:
             return {"error": "note is too long"}
-        note_id = str(uuid.uuid4())
-        notes_store.add_note(note_id, text.strip(), topic.strip(), owner)
-        return {"saved": note_id}
+        create_approval(owner, None, topic.strip(), text.strip(), action="save")
+        return {"status": "waiting for user approval"}
     if name == "delete_note":
         note_id = args.get("note_id")
         if not isinstance(note_id, str) or not note_id.strip():
