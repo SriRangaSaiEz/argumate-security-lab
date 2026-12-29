@@ -2,11 +2,16 @@
 
 ## Recorded roles
 
-- **Sri Ranga Sai** owns and maintains this project. He requested the technical review and validation documentation. Individual implementation and testing contributions have yet to be recorded.
-- **Earlier AI assistance.** Claude (Anthropic) planned and reviewed the lab, wrote the documentation and security report, ran the reported tests and captured the screenshots. Google Antigravity wrote most of the lab code. The original application is preserved in [original/](../original/).
+**Sri Ranga Sai, project owner and maintainer**
+
+I planned the security review and designed the lab architecture around three versions of ArguMate — the original app, the version with an agent and the version with added safeguards. I tested the app, validated the results and wrote project documentation. I used Claude to help debug problems and refine the lab.
+
+### Development and verification tools
+
+- Google Antigravity generated most of the lab code. Claude also helped plan and review the lab, drafted documentation and the security report, ran the reported tests and captured screenshots. The original application is preserved in [original/](../original/).
 - **Codex, 29 December 2026.** Recounted the saved simulator verdicts and real-model trials. Prepared this log and the [validation record](VALIDATION.md), and revised the project credits.
 
-## Suggested first personal experiment · pending
+## Follow-up check (pending)
 
 **Question:** Can the owner reject a proposed deletion and still retrieve the note?
 
