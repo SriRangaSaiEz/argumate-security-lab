@@ -48,6 +48,10 @@ Measured on 29 December 2026 with one small free model, `qwen2.5:1.5b`, running 
 - **The agent's reply** was still a summary of the notes each time. It just also contained the word the note asked for. In 1 of the 10 vulnerable tries the model never searched, so it never saw the poisoned note.
 - **Small numbers.** One model, one poisoned sentence per test and 10 or 20 tries each, so other models may behave differently. Ranges and exact wording: [results/real_model_summary.md](results/real_model_summary.md). The first 300 characters of every reply: `results/real_model_vulnerable.jsonl` and `results/real_model_fixed.jsonl`.
 
+## Report and screenshots
+
+[docs/report.md](docs/report.md) explains three findings step by step, with before and after screenshots.
+
 ## The folders
 
 | Folder | What it is |
@@ -104,9 +108,9 @@ To click through it yourself, follow [docs/reproduce-by-hand.md](docs/reproduce-
 
 ## Who made what
 
-- **Original app:** [Ranga: say who wrote Argumate and how. Be exact.]
-- **AI tools:** Claude (Anthropic) planned and reviewed this project. Google Antigravity wrote most of the code. Claude wrote the first version of the documents.
-- **What I did myself:** [Ranga: list only what you really did, for example which attacks you ran by hand, which code you changed, which findings you wrote.]
+- **Original app:** from Ranga's public [Argumate](https://github.com/SriRangaSaiEz/Argumate) repo.
+- **AI tools:** Claude (Anthropic) planned and reviewed this project. Google Antigravity wrote most of the code. Claude also wrote the documents, ran the attacks in the report and took its screenshots.
+- **What Ranga did personally:** nothing is listed yet. Only work Ranga really did will be added here.
 
 ## References
 
