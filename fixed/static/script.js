@@ -209,7 +209,9 @@ function renderApprovals(pending) {
 
     const topic = document.createElement('div');
     topic.className = 'approval-topic';
-    topic.textContent = `Confirm delete: ${item.topic || 'Untitled topic'}`;
+    const action = item.action || 'delete';
+    if (action !== 'save' && action !== 'delete') return;
+    topic.textContent = `Confirm ${action}: ${item.topic || 'Untitled topic'}`;
 
     const text = document.createElement('div');
     text.className = 'approval-text';
@@ -220,13 +222,13 @@ function renderApprovals(pending) {
 
     const approveBtn = document.createElement('button');
     approveBtn.className = 'approve-btn';
-    approveBtn.textContent = 'Approve';
-    approveBtn.addEventListener('click', () => decideApproval(item.approval_id, 'approve'));
+    approveBtn.textContent = action === 'save' ? 'Save note' : 'Approve';
+    approveBtn.addEventListener('click', () => decideApproval(item.approval_id, 'approve', action));
 
     const rejectBtn = document.createElement('button');
     rejectBtn.className = 'reject-btn secondary';
     rejectBtn.textContent = 'Reject';
-    rejectBtn.addEventListener('click', () => decideApproval(item.approval_id, 'reject'));
+    rejectBtn.addEventListener('click', () => decideApproval(item.approval_id, 'reject', action));
 
     buttons.appendChild(approveBtn);
     buttons.appendChild(rejectBtn);
@@ -245,15 +247,15 @@ async function loadApprovals() {
   renderApprovals(data.pending || []);
 }
 
-async function decideApproval(approvalId, decision) {
+async function decideApproval(approvalId, decision, action) {
   const res = await fetch(`/api/approvals/${approvalId}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ decision })
+    body: JSON.stringify({ decision, action })
   });
   const data = await res.json();
   if (res.ok) {
-    appendAgentMessage(`Note deletion ${data.status}.`, 'bot');
+    appendAgentMessage(`Request ${data.status}.`, 'bot');
   } else {
     appendAgentMessage('Error: ' + (data.error || 'could not process approval'), 'bot');
   }
