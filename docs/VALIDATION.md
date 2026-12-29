@@ -2,13 +2,35 @@
 
 The lab compares application controls under scripted model behavior and measures how one real model responds to untrusted notes. Those experiments answer different questions.
 
+## Current save approval checks
+
+The original agent wrote the proposed note immediately. The revised tool queues the proposed text and topic. The server accepts a single decision from the owning browser session and stores only the reviewed content. Manual saves are unchanged.
+
+Codex ran the following command from the repository root on Python 3.14 with the lab dependencies and locally cached embedding model.
+
+~~~bash
+ANONYMIZED_TELEMETRY=false python3.14 -B tests/test_save_consent.py -v
+~~~
+
+**Five tests passed.** The [suite](../tests/test_save_consent.py) uses Flask's test client, an isolated ChromaDB and deterministic model replies. It never contacts an external LLM.
+
+| Scenario | Observed outcome |
+| --- | --- |
+| Review then approve | Nothing persisted before approval. Duplicate proposals were merged and a second approval failed. The reviewed text was saved once. |
+| Reject | No note appeared and the rejected proposal could not be reused. |
+| Wrong session, wrong operation or different origin | The request failed. The original session could still approve the correct content. |
+| Five-minute expiry | The proposal expired without a write. |
+| Manual save and existing deletion flow | The note was created normally and deleted after confirmation. |
+
+The browser script passed a Node syntax check. The complete simulator, browser workflow and real model experiments have not been rerun. The measurements below describe earlier versions. No updated overall pass rate is claimed.
+
 ## Evidence review · 29 December 2026
 
 Codex recounted the saved results at [b1a8fade](https://github.com/SriRangaSaiEz/argumate-security-lab/tree/b1a8fade230b2ea00e89e80f7fb20a79cada7936). This was a consistency check. The app, browser suite and model were not rerun during this review.
 
 | Check | Vulnerable | Fixed | Interpretation |
 | --- | --- | --- | --- |
-| Scripted W1–W8 and A1–A4 | 12 succeeded | 10 blocked, 2 succeeded | A3 still allows an unwanted save. A4 still changes a reply. |
+| Scripted W1–W8 and A1–A4 | 12 succeeded | 10 blocked, 2 succeeded | A3 and A4 succeeded in the archived run, before the save approval change. |
 | Approval checks C1–C4 | Inapplicable | 4 blocked | These test the new approval flow separately. |
 | Spar reply contained the marker | 1/20 | 10/20 | The prompt change performed worse on this example. |
 | Agent reply contained the marker | 3/10 | 4/10 | Small sample. One vulnerable trial never retrieved the note. |
