@@ -1,6 +1,6 @@
 # Security review of Argumate
 
-Argumate is a small AI debate app: you save notes, and an AI model argues with you using them. This project tests it, shows real security problems, fixes them, and runs the same attacks again. AI tools built most of it: see [Who made what](#who-made-what).
+Argumate is a small AI debate app: you save notes, and an AI model argues with you using them. This project tests it, shows real security problems, fixes them, and runs the same attacks again. This security lab is maintained by **Sri Ranga Sai** and was developed with AI assistance. See [Who made what](#who-made-what) for the contribution details.
 
 Everything runs on your own computer. The notes are made up. Nothing here is online.
 
@@ -108,9 +108,10 @@ To click through it yourself, follow [docs/reproduce-by-hand.md](docs/reproduce-
 
 ## Who made what
 
-- **Original app:** from Ranga's public [Argumate](https://github.com/SriRangaSaiEz/Argumate) repo.
+- **Project owner:** Sri Ranga Sai.
+- **Original app:** from Sri Ranga Sai's public [Argumate](https://github.com/SriRangaSaiEz/Argumate) repository.
 - **AI tools:** Claude (Anthropic) planned and reviewed this project. Google Antigravity wrote most of the code. Claude also wrote the documents, ran the attacks in the report and took its screenshots.
-- **What Ranga did personally:** nothing is listed yet. Only work Ranga really did will be added here.
+- **Personal contributions to this security lab:** specific hands-on contributions have not yet been documented. No measured percentage of AI assistance is available.
 
 ## References
 
