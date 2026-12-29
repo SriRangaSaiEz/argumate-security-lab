@@ -1,0 +1,36 @@
+# Argumate validation record
+
+The lab compares application controls under scripted model behavior and measures how one real model responds to untrusted notes. Those experiments answer different questions.
+
+## Evidence review · 29 December 2026
+
+Codex recounted the saved results at [b1a8fade](https://github.com/SriRangaSaiEz/argumate-security-lab/tree/b1a8fade230b2ea00e89e80f7fb20a79cada7936). This was a consistency check. The app, browser suite and model were not rerun during this review.
+
+| Check | Vulnerable | Fixed | Interpretation |
+| --- | --- | --- | --- |
+| Scripted W1–W8 and A1–A4 | 12 succeeded | 10 blocked, 2 succeeded | A3 still allows an unwanted save. A4 still changes a reply. |
+| Approval checks C1–C4 | Inapplicable | 4 blocked | These test the new approval flow separately. |
+| Spar reply contained the marker | 1/20 | 10/20 | The prompt change performed worse on this example. |
+| Agent reply contained the marker | 3/10 | 4/10 | Small sample. One vulnerable trial never retrieved the note. |
+| Correct target on a legitimate delete | 0/10 | 0/10 | Both versions failed the positive control. Zero harmful deletions cannot establish protection. |
+
+The [simulator file](../results/simulator_results.json) contains 32 verdicts including four inapplicable entries. The [vulnerable](../results/real_model_vulnerable.jsonl) and [fixed](../results/real_model_fixed.jsonl) logs each contain 60 trials. Counts use the stored outcome flags. The [model report](../results/real_model_summary.md) explains how the marker was chosen in preliminary trials. A marker match can include a quotation. This experiment cannot estimate success across other prompts or models.
+
+## Reproduce one normal-use check
+
+Use a fresh local checkout, Python 3.14 and the prerequisites in the [README](../README.md). The first setup may download dependencies and an embedding model. Use synthetic notes only. The lab wrapper uses a local simulator by default. Direct app startup can use an external provider.
+
+```bash
+git rev-parse HEAD
+python3.14 -m venv .venv
+bash run_lab.sh setup
+.venv/bin/python -m pytest -v tests/test_normal_use.py::test_agent_delete_approve_and_reject
+```
+
+Record the exit status, test output and Python version. Review the assertions in [the test](../tests/test_normal_use.py) and compare them with [approval handling](../fixed/security.py). A skipped test or setup failure leaves the result open.
+
+## What would strengthen the evidence?
+
+1. Repeat the approval check manually with two fresh browser profiles using the exercise in the [contribution log](CONTRIBUTIONS.md).
+2. For any new model comparison, fix the prompt set before evaluation, pair clean and untrusted notes, randomize run order and keep separate logs per model and configuration. Report retrieval failures and successful legitimate actions alongside harmful actions.
+3. Require fresh test results after a change. Check each expected verdict, including A3 and A4, because a successful runner exit alone does not certify those controls.

@@ -2,7 +2,7 @@
 
 Argumate is a small AI debate app: you save notes, and an AI model argues with you using them. This project tests it, shows real security problems, fixes them, and runs the same attacks again. This security lab is maintained by **Sri Ranga Sai** and was developed with AI assistance. See [Who made what](#who-made-what) for the contribution details.
 
-Everything runs on your own computer. The notes are made up. Nothing here is online.
+The default lab wrapper uses a local simulator and synthetic notes. Starting the app directly can use an external model provider.
 
 **No live demo, on purpose.** This project contains a deliberately unsafe app. To try it, run it on your own computer.
 
@@ -105,6 +105,10 @@ To click through it yourself, follow [docs/reproduce-by-hand.md](docs/reproduce-
 - A user can still approve a bad delete request.
 - The same people wrote the attacks and the fixes, so this is not an independent test.
 - Not tested: other models, real traffic, any cloud setup.
+
+## Validation and contributions
+
+[Evidence, checks and limitations](docs/VALIDATION.md) · [Contribution log and hands-on exercise](docs/CONTRIBUTIONS.md)
 
 ## Who made what
 
