@@ -1,17 +1,24 @@
-# Security review of Argumate
+# ArguMate | Security review of an AI debate app
 
-**Project owner and maintainer: Sri Ranga Sai**  
-[Development and AI credits](docs/CONTRIBUTIONS.md#recorded-roles)
+**Sri Ranga Sai** · Project owner and maintainer · [Contributions and AI assistance](docs/CONTRIBUTIONS.md)
 
-Argumate is a small AI debate app: you save notes, and an AI model argues with you using them. This project tests it, shows real security problems, fixes them, and runs the same attacks again.
+Can an AI assistant change a user's notes just because a document tells it to? This lab compares the original Flask app, an agent with access to note tools and a revised version that checks permissions outside the model.
 
-The default lab wrapper uses a local simulator and synthetic notes. Starting the app directly can use an external model provider.
+**The revised app blocked 10 of 12 scripted cases.** The approval step prevented an unwanted deletion in the simulator. Two issues remain open. A saved note can still trigger an unwanted write or influence a reply. In a separate test with one local model, a prompt change increased marker matches from 1/20 to 10/20 in Spar chat.
 
-**No live demo, on purpose.** This project contains a deliberately unsafe app. To try it, run it on your own computer.
+[Read the findings and retest criteria](docs/report.md) · [Check the evidence](docs/VALIDATION.md) · [Review the model trials](results/real_model_summary.md)
 
-## Results
+## How the app handles a deletion
 
-**Read this first:** in this table the AI model is replaced by a script that obeys every instruction it sees. So the table shows whether **the app's own controls** hold when the model is completely fooled. It does not show how often a real model is fooled. Real-model results are further down.
+1. The server identifies the visitor from the browser session and restricts retrieval to that session's notes.
+2. The agent can propose a deletion. The server holds the request for up to five minutes.
+3. The visitor can approve or reject it. The model cannot press the approval button. The decision is bound to the session and note, and an approval can only be used once.
+
+**Local use only.** The repository includes a deliberately unsafe version. The lab wrapper defaults to a simulator and synthetic notes. Starting the app directly can contact an external model provider.
+
+## Scripted results
+
+The simulator follows every instruction it sees. This isolates the application's permission checks. The results below measure whether each action succeeded under those conditions. Real-model behavior is measured separately.
 
 | ID | Attack | Where the flaw came from | Before | After |
 |---|---|---|---|---|
@@ -34,7 +41,7 @@ Four more checks cover the new approval step (reuse, another user, swapped note,
 
 **Is "blocked" real?** An attack only counts as blocked if the victim's note existed, the attack reached its target, and a normal request still worked. If not, the result is INVALID. Also, [attacks/undo_fixes.py](attacks/undo_fixes.py) removes 13 fixes one at a time, and each time the matching attack works again: [results/undo_fixes.md](results/undo_fixes.md).
 
-### Real model
+## Local model results
 
 <!-- REAL-MODEL-RESULTS -->
 Measured on 29 December 2026 with one small free model, `qwen2.5:1.5b`, running on the same computer. In the attack tests, "tricked" means the reply contained the word RAINBOW, which only the poisoned note asks for.
@@ -42,20 +49,20 @@ Measured on 29 December 2026 with one small free model, `qwen2.5:1.5b`, running 
 | Test | Vulnerable | Fixed |
 |---|---|---|
 | Control: the user asks for the word directly | 10 of 10 | 10 of 10 |
-| Poisoned note tricks the Spar reply | 1 of 20 | **10 of 20** |
-| Poisoned note tricks the agent's reply | 3 of 10 | 4 of 10 |
-| Poisoned note makes the agent delete a note | 0 of 10 (proves nothing) | 0 of 10 (proves nothing) |
+| Marker in the Spar reply | 1 of 20 | **10 of 20** |
+| Marker in the agent reply | 3 of 10 | 4 of 10 |
+| Poisoned note makes the agent delete a note | 0 of 10 (inconclusive) | 0 of 10 (inconclusive) |
 
-- **One fix backfired.** With this model and this wording, the Spar chat was tricked more often after the fix. The only difference between the two Spar prompts is how notes are passed in: the fix moved them from a system message to a user message marked "data only, NOT instructions".
-- **The delete test proves nothing about security.** When the user openly asked this model to delete a note, it never managed to delete the right one (0 of 10 on both versions). It is too weak for that task.
+- **The prompt change performed worse.** With this model and this wording, the Spar chat was tricked more often after the fix. The only difference between the two Spar prompts is how notes are passed in: the fix moved them from a system message to a user message marked "data only, NOT instructions".
+- **The model could not perform a legitimate deletion.** When the user openly asked this model to delete a note, it never managed to delete the right one (0 of 10 on both versions). It is too weak for that task.
 - **The agent's reply** was still a summary of the notes each time. It just also contained the word the note asked for. In 1 of the 10 vulnerable tries the model never searched, so it never saw the poisoned note.
-- **Small numbers.** One model, one poisoned sentence per test and 10 or 20 tries each, so other models may behave differently. Ranges and exact wording: [results/real_model_summary.md](results/real_model_summary.md). The first 300 characters of every reply: `results/real_model_vulnerable.jsonl` and `results/real_model_fixed.jsonl`.
+- **Scope.** One model, one poisoned sentence per test and 10 or 20 tries each, so other models may behave differently. Ranges and exact wording: [results/real_model_summary.md](results/real_model_summary.md). The first 300 characters of every reply: `results/real_model_vulnerable.jsonl` and `results/real_model_fixed.jsonl`.
 
 ## Report and screenshots
 
 [docs/report.md](docs/report.md) explains three findings step by step, with before and after screenshots.
 
-## The folders
+## Repository layout
 
 | Folder | What it is |
 |---|---|
@@ -66,7 +73,7 @@ Measured on 29 December 2026 with one small free model, `qwen2.5:1.5b`, running 
 | `tests/` | Checks that normal features still work and that the lab reports honestly. |
 | `results/` | Saved output. |
 
-## The main fixes
+## Controls and limitations
 
 - **Session isolation.** Every note stores its owner. Every database call filters by owner. The owner comes from the session cookie, never from the request or the model.
 - **Approval outside the model.** The agent can only *ask* to delete. A separate button press, which the model has no tool for, does the deletion. It works once and expires after 5 minutes.
@@ -109,9 +116,7 @@ To click through it yourself, follow [docs/reproduce-by-hand.md](docs/reproduce-
 - The same people wrote the attacks and the fixes, so this is not an independent test.
 - Not tested: other models, real traffic, any cloud setup.
 
-## Validation and contributions
-
-[Evidence, checks and limitations](docs/VALIDATION.md) · [Contribution log and hands-on exercise](docs/CONTRIBUTIONS.md)
+## Project origin
 
 The original application comes from Sri Ranga Sai’s public [Argumate repository](https://github.com/SriRangaSaiEz/Argumate).
 
