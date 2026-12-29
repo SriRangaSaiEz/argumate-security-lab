@@ -5,23 +5,23 @@
 
 ## Summary
 
-The original app let visitors read or delete each other's notes. The agent extension introduced a separate risk when it could act on instructions inside saved text. Session checks now restrict access to each visitor's notes, and deletion requires a separate approval. In the scripted tests, **10 of 12 cases were blocked**. Two remain open, including an unwanted write to persistent storage.
+The original app let visitors read or delete each other's notes. The agent extension introduced a separate risk when it could act on instructions inside saved text. Session checks now restrict access to each visitor's notes, and deletion requires a separate approval. In the scripted tests, **10 of 12 cases were blocked**. That run predates the save approval change below. Reply manipulation remains open.
 
 | Finding | Observed after the change | Status |
 | --- | --- | --- |
 | W1 and W2 · Cross-session access | Visitors could no longer list or delete another session's notes | Retested in the lab |
 | W5 · Stored script in a note title | The browser displayed the title as text | Retested in Chrome |
 | A2 · Unwanted deletion | Rejecting the proposed action preserved both notes | Retested with the simulator |
-| A3 · Unwanted save | The agent could still write a note without confirmation | Open · first priority |
+| A3 · Unwanted save | A save now requires confirmation from the owning session | Focused tests passed, full retest pending |
 | A4 · Reply manipulation | Saved text could still influence the response | Open |
 
 [All scripted results](../results/simulator_results.md) · [Real-model measurements](../results/real_model_summary.md)
 
 ## Scope and severity
 
-**Screenshot capture — Sri Ranga Sai** · [Ten images](screenshots/) · Five per version
+**Browser evidence · scripted capture** · [Ten images](screenshots/) · Five per version
 
-I ran the capture script for both versions of the app. The [browser script](../attacks/take_screenshots.py) controlled separate Chrome sessions on one computer using synthetic notes. The test covered Flask, local note retrieval and the agent. It excluded live sites, real user data and cloud infrastructure. No Burp Suite or ZAP run is claimed.
+Sri Ranga Sai reports running the capture script. The [original commit](https://github.com/SriRangaSaiEz/argumate-security-lab/commit/9a98841271d806ebbaa4861766ae480c90294b7a) credits Claude for the committed images. The images are historical evidence, and this review does not count them as a separate personal retest. The [browser script](../attacks/take_screenshots.py) controlled separate Chrome sessions on one computer using synthetic notes. The test covered Flask, local note retrieval and the agent. It excluded live sites, real user data and cloud infrastructure. No Burp Suite or ZAP run is claimed.
 
 Severity reflects the access needed, likelihood and impact if the app were exposed online. Cross-session access and stored script execution were rated high. The simulated deletion was rated medium. The lab ran locally. These severity ratings assume a shared deployment.
 
@@ -116,7 +116,7 @@ These are not in the main attack script.
 
 ## Open findings and retest criteria
 
-**A3 · Unwanted save.** Address this first because the change persists after the chat ends. Require the visitor to review the proposed content before it is saved. Verify that rejection or expiry leaves the note count unchanged, approval creates exactly one intended note and ordinary saves still work.
+**A3 · Unwanted save.** The server now stores a proposed note for up to five minutes. A visitor can save the reviewed text once or reject it. The agent cannot perform the approval. [Five focused tests](../tests/test_save_consent.py) passed using Flask and a temporary ChromaDB. The original browser screenshots and model trials predate this change. A fresh full simulator and browser retest remains outstanding.
 
 **A4 · Reply manipulation.** In the Spar test, the marker appeared in 1 of 20 original replies and 10 of 20 revised replies. The prompt change performed worse on this example. A marker can also appear in a quotation, so review the actual responses. Compare the same model settings on fresh pairs of clean and untrusted notes. Record whether the model retrieved the note, followed the user's request and repeated the marker. Keep the finding open until the revised approach improves the results without breaking ordinary summaries.
 
