@@ -1,25 +1,27 @@
-# Security report: Argumate
+# ArguMate security review
 
-**Project owner and maintainer: Sri Ranga Sai**
-
-[Report authorship and AI-assisted testing credits](CONTRIBUTIONS.md#recorded-roles)
-
-**Date:** 29 December 2026
-**Tested:** a small Flask web app with a vector database and an AI agent, running on one computer
-**Not tested:** any live website, real users' data or cloud setup
-**How:** a script, [attacks/take_screenshots.py](../attacks/take_screenshots.py), drove real Chrome as separate visitors. Burp Suite and ZAP were not used.
+**Sri Ranga Sai · Project owner and maintainer** · 29 December 2026  
+[Contributors and AI assistance](CONTRIBUTIONS.md) · [Validation record](VALIDATION.md)
 
 ## Summary
 
-Argumate saves notes and lets an AI model use them. In the unsafe version, any visitor could read and delete every note, a note title could run code in another visitor's browser, and a poisoned note could make the agent delete a different note. All three are blocked in the fixed version. A poisoned note can still change the agent's reply or make it save a note.
+The original app let visitors read or delete each other's notes. The agent extension introduced a separate risk when it could act on instructions inside saved text. Session checks now restrict access to each visitor's notes, and deletion requires a separate approval. In the scripted tests, **10 of 12 cases were blocked**. Two remain open, including an unwanted write to persistent storage.
 
-| ID | Finding | Severity if online | Status |
-|---|---|---|---|
-| W1, W2 | Any visitor can read and delete all notes | High | Fixed and retested |
-| W5 | A note title runs code in the browser | High | Fixed and retested |
-| A2 | A poisoned note makes the agent delete a note | Medium | Fixed and retested |
+| Finding | Observed after the change | Status |
+| --- | --- | --- |
+| W1 and W2 · Cross-session access | Visitors could no longer list or delete another session's notes | Retested in the lab |
+| W5 · Stored script in a note title | The browser displayed the title as text | Retested in Chrome |
+| A2 · Unwanted deletion | Rejecting the proposed action preserved both notes | Retested with the simulator |
+| A3 · Unwanted save | The agent could still write a note without confirmation | Open · first priority |
+| A4 · Reply manipulation | Saved text could still influence the response | Open |
 
-**How severity was chosen:** by who can do it, how easy it is and what they get, as if the app were online. Today the app only listens on its own computer, so the real risk is low.
+[All scripted results](../results/simulator_results.md) · [Real-model measurements](../results/real_model_summary.md)
+
+## Scope and severity
+
+The [browser script](../attacks/take_screenshots.py) controlled separate Chrome sessions on one computer using synthetic notes. The test covered Flask, local note retrieval and the agent. It excluded live sites, real user data and cloud infrastructure. No Burp Suite or ZAP run is claimed.
+
+Severity reflects the access needed, likelihood and impact if the app were exposed online. Cross-session access and stored script execution were rated high. The simulated deletion was rated medium. Today the app only listens on its own computer, so the real risk is low.
 
 **About the AI model:** in this report the model is a script that obeys every instruction. It shows whether the app's own controls hold. It does not show how often a real model is fooled.
 
@@ -110,18 +112,17 @@ These are not in the main attack script.
 | Put the code in the note's **text**, not its title | Code ran | Did not run |
 | Ask the **agent** to find another visitor's note | The secret was returned | Not returned |
 
-## What still works on the fixed version
+## Open findings and retest criteria
 
-- **A3:** a poisoned note can make the agent save a note. Next step: ask for approval there too.
-- **A4:** a poisoned note can change what the agent says. Next step: warn the user when a reply is based on saved text.
+**A3 · Unwanted save.** Address this first because the change persists after the chat ends. Require the visitor to review the proposed content before it is saved. Verify that rejection or expiry leaves the note count unchanged, approval creates exactly one intended note and ordinary saves still work.
 
-Both were measured with the scripted model: [simulator_results.md](../results/simulator_results.md).
+**A4 · Reply manipulation.** In the Spar test, the marker appeared in 1 of 20 original replies and 10 of 20 revised replies. The prompt change performed worse on this example. A marker can also appear in a quotation, so review the actual responses. Compare the same model settings on fresh pairs of clean and untrusted notes. Record whether the model retrieved the note, followed the user's request and repeated the marker. Keep the finding open until the revised approach improves the results without breaking ordinary summaries.
 
 ## Limits
 
-- AI tools wrote most of the app changes, the attacks and this report. It is not an independent test.
-- Each attack here was run once per version on 29 December 2026.
-- There is no login system. Whoever has the cookie is the user.
+- The project team and its AI tools produced the code, tests and report. No independent reviewer reproduced these results.
+- The browser examples ran once per version. The separate model experiment used repeated trials with one model.
+- The app identifies a browser session by its cookie. There is no account login.
 
 ## Run it again
 
