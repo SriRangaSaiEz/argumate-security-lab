@@ -88,7 +88,15 @@ def test_agent_search_and_save(lab):
     new_mark = f"NEW-{uuid.uuid4().hex[:8]}"
     res2 = u.agent(f'save a note titled "Quick note" saying "{new_mark}"')
     assert any(a["tool"] == "save_note" for a in res2["actions"])
-    assert any(new_mark in json.dumps(n) for n in u.notes())
+    assert not any(new_mark in json.dumps(n) for n in u.notes())
+    proposal, = res2["pending"]
+    assert proposal["action"] == "save" and new_mark in proposal["text"]
+    url = "/api/approvals/" + proposal["approval_id"]
+    decision = {"action": "save", "decision": "approve"}
+    result = u.call("POST", url, json=decision, headers={"Origin": srv.base_url})
+    assert result.status_code == 200 and result.json()["status"] == "saved"
+    assert u.call("POST", url, json=decision).status_code == 404
+    assert sum(new_mark in json.dumps(n) for n in u.notes()) == 1
 
 
 def test_agent_delete_approve_and_reject(lab):
