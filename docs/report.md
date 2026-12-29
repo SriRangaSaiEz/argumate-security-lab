@@ -1,6 +1,7 @@
 # Security report: Argumate
 
-**Tested and written by:** Claude (an AI tool by Anthropic), at Ranga's request. This is not a record of Ranga's own testing.
+**Project owner:** Sri Ranga Sai.
+**Report and test execution:** Claude (Anthropic), at Sri Ranga Sai's request. The recorded tests were AI-assisted and are not a record of independent manual testing by the project owner.
 **Date:** 29 December 2026
 **Tested:** a small Flask web app with a vector database and an AI agent, running on one computer
 **Not tested:** any live website, real users' data or cloud setup
