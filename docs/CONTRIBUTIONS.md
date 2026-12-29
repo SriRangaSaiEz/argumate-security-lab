@@ -1,33 +1,17 @@
-# Argumate security lab contribution log
+# ArguMate security lab contributors
 
 ## Recorded roles
 
-**Sri Ranga Sai, project owner and maintainer**
+**Sri Ranga Sai · Project owner and maintainer**
 
-I planned the security review and designed the lab architecture around three versions of ArguMate — the original app, the version with an agent and the version with added safeguards. I tested the app, validated the results and wrote project documentation. I used Claude to help debug problems and refine the lab.
+I planned the review and designed the lab around three versions of ArguMate. Keeping the [original app](../original/) separate from the agent extension let me distinguish problems in the existing app from risks introduced by the new tools. I tested the app, validated results and wrote project documentation. Claude helped me debug and refine the lab.
 
-### Development and verification tools
+## Implementation and review
 
-- Google Antigravity generated most of the lab code. Claude also helped plan and review the lab, drafted documentation and the security report, ran the reported tests and captured screenshots. The original application is preserved in [original/](../original/).
-- **Codex, 29 December 2026.** Recounted the saved simulator verdicts and real-model trials. Prepared this log and the [validation record](VALIDATION.md), and revised the project credits.
+Google Antigravity generated most of the lab code. Claude helped with planning and review, drafted the report and other documentation, ran the reported tests and captured screenshots. Codex edited the documentation and checked the saved results. The recorded runs came from this project team and its tools, with no independent assessment.
 
-## Follow-up check (pending)
+## What the evidence supports
 
-**Question:** Can the owner reject a proposed deletion and still retrieve the note?
-
-1. Use a fresh local checkout after setup. Run `bash run_lab.sh serve fixed` with the default simulator. Open the printed local address in two separate browser profiles, A and B. Keep the server running throughout.
-2. Save a synthetic note in A. Verify it is visible after a refresh in A and absent in B. Use [the normal-use test](../tests/test_normal_use.py) as a guide to request deletion through the agent in A.
-3. Confirm the note remains available while approval is pending and that B sees no approval for A. Reject in A and refresh. The note should remain. Record any difference. If no approval appears, mark the exercise inconclusive and investigate the setup.
-4. Explain where the server checks ownership and why a browser session alone cannot prove a person's identity. Attach redacted before/after screenshots without cookies or keys.
-
-## Personal entry template
-
-Copy these fields for each actual attempt. Record failures as well as successes.
-
-- Date, contributor, commit tested and tool versions
-- Question, prediction and reason for choosing the test
-- Steps personally performed and files personally changed
-- Assistance received, including generated code or suggestions
-- Expected and observed outcomes, including failures or skips
-- Link to a redacted log, screenshot, test diff or commit
-- Decision, trade-off and remaining uncertainty
+- [Browser report](report.md) — The application asked for approval before a deletion. After rejection, both notes remained. The screenshots document the scripted browser run.
+- [Model trials](../results/real_model_summary.md) — Codex checked 60 stored trials per version across five tasks. On a direct request, the revised agent called the deletion tool 10 times in 10 trials but selected the intended note zero times. That makes the model's deletion result inconclusive.
+- [Validation record](VALIDATION.md) — Scope, limitations and instructions for reproducing the approval check. Recounting saved results did not involve running a new model experiment.
