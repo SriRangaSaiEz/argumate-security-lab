@@ -2,9 +2,9 @@
 
 ## Recorded roles
 
-- **Sri Ranga Sai** owns this repository and requested a technical review and reproducible documentation. Specific personal implementation and test runs remain unverified.
-- **Earlier AI assistance.** Claude assisted with planning, review, reporting, test execution and screenshots. Google Antigravity wrote most of the lab code. The original application is preserved in [original/](../original/).
-- **Codex, 29 December 2026.** Recounted the saved simulator verdicts and real-model trials. Prepared this log and the [validation record](VALIDATION.md). These checks are attributed to Codex.
+- **Sri Ranga Sai** owns and maintains this project. He requested the technical review and validation documentation. Individual implementation and testing contributions have yet to be recorded.
+- **Earlier AI assistance.** Claude (Anthropic) planned and reviewed the lab, wrote the documentation and security report, ran the reported tests and captured the screenshots. Google Antigravity wrote most of the lab code. The original application is preserved in [original/](../original/).
+- **Codex, 29 December 2026.** Recounted the saved simulator verdicts and real-model trials. Prepared this log and the [validation record](VALIDATION.md), and revised the project credits.
 
 ## Suggested first personal experiment · pending
 
