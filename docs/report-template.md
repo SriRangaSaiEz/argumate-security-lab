@@ -24,4 +24,4 @@ The [completed security report](report.md) covers the lab findings. This guide u
 
 Record the commit, environment, reviewer and tools used. Describe the expected state before running the check. For each version, record what actually changed, whether the ordinary workflow still worked and where the redacted evidence is stored. Report skipped checks and failures separately.
 
-Keep the scope of a verdict narrow. A successful rejection check says nothing about unwanted saves (A3) or changes to the model's reply (A4). Both remain in the [open findings register](report.md#open-findings-and-retest-criteria).
+Keep the scope of a verdict narrow. A successful rejection check says nothing about unwanted saves (A3) or changes to the model's reply (A4). The [findings register](report.md#open-findings-and-retest-criteria) tracks A3 separately with focused save approval tests. A4 remains open.
