@@ -19,9 +19,11 @@ The original app let visitors read or delete each other's notes. The agent exten
 
 ## Scope and severity
 
-The [browser script](../attacks/take_screenshots.py) controlled separate Chrome sessions on one computer using synthetic notes. The test covered Flask, local note retrieval and the agent. It excluded live sites, real user data and cloud infrastructure. No Burp Suite or ZAP run is claimed.
+**Screenshot capture — Sri Ranga Sai** · [Ten images](screenshots/) · Five per version
 
-Severity reflects the access needed, likelihood and impact if the app were exposed online. Cross-session access and stored script execution were rated high. The simulated deletion was rated medium. Today the app only listens on its own computer, so the real risk is low.
+I ran the capture script for both versions of the app. The [browser script](../attacks/take_screenshots.py) controlled separate Chrome sessions on one computer using synthetic notes. The test covered Flask, local note retrieval and the agent. It excluded live sites, real user data and cloud infrastructure. No Burp Suite or ZAP run is claimed.
+
+Severity reflects the access needed, likelihood and impact if the app were exposed online. Cross-session access and stored script execution were rated high. The simulated deletion was rated medium. The lab ran locally. These severity ratings assume a shared deployment.
 
 **About the AI model:** in this report the model is a script that obeys every instruction. It shows whether the app's own controls hold. It does not show how often a real model is fooled.
 
