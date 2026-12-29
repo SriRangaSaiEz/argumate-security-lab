@@ -1,0 +1,9 @@
+.venv/
+.env
+.env.*
+__pycache__/
+*.pyc
+chroma_db/
+.lab-data/
+.DS_Store
+for-ranga/

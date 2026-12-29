@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ArguMate - AI Debate Sparring Partner</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>ArguMate</h1>
+    <p>Sharpen your arguments before you need them</p>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="notes">Notes</button>
+    <button class="tab-btn" data-tab="spar">Spar</button>
+    <button class="tab-btn" data-tab="steelman">Steelman</button>
+    <button class="tab-btn" data-tab="weakness">Weakness Finder</button>
+  </nav>
+
+  <section id="notes" class="tab-content active">
+    <h2>Save Research / Argument Notes</h2>
+    <input type="text" id="note-topic" placeholder="Topic (optional)">
+    <textarea id="note-text" rows="6" placeholder="Paste your research, argument, or evidence here..."></textarea>
+    <button id="add-note-btn">Save Note</button>
+    <p id="notes-status" class="status"></p>
+
+    <h2>Saved Notes</h2>
+    <div id="notes-list"></div>
+  </section>
+
+  <section id="spar" class="tab-content">
+    <h2>Debate Sparring</h2>
+    <p class="hint">State your position. ArguMate will challenge it, not agree with it.</p>
+    <div id="spar-window"></div>
+    <div class="input-row">
+      <input type="text" id="spar-input" placeholder="State your argument or respond...">
+      <button id="spar-send-btn">Send</button>
+    </div>
+    <button id="clear-memory-btn" class="secondary">Reset Debate</button>
+  </section>
+
+  <section id="steelman" class="tab-content">
+    <h2>Build the Strongest Opposing Argument</h2>
+    <input type="text" id="steelman-input" placeholder="Your stance or topic...">
+    <button id="steelman-btn">Steelman It</button>
+    <div id="steelman-output" class="output-box"></div>
+  </section>
+
+  <section id="weakness" class="tab-content">
+    <h2>Find Weaknesses in an Argument</h2>
+    <select id="weakness-select">
+      <option value="">-- Select a saved note --</option>
+    </select>
+    <p class="or-text">or paste text below</p>
+    <textarea id="weakness-text" rows="6" placeholder="Paste an argument to stress-test..."></textarea>
+    <button id="weakness-btn">Analyze</button>
+    <div id="weakness-output" class="output-box"></div>
+  </section>
+</div>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
