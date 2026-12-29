@@ -10,11 +10,11 @@ I planned the review and designed the lab around three versions of ArguMate. Kee
 
 ### Screenshot capture
 
-I personally ran the [Chrome capture script](../attacks/take_screenshots.py) for the ten [screenshots](screenshots/) linked in the [report](report.md). The script automated the browser actions and saved five images per version. The images record how the app handled note access, title rendering and proposed deletions.
+I ran the [Chrome capture script](../attacks/take_screenshots.py) as part of my testing. The [ten archived images](screenshots/) first appeared in [commit 9a98841](https://github.com/SriRangaSaiEz/argumate-security-lab/commit/9a98841271d806ebbaa4861766ae480c90294b7a), whose report attributes that capture to Claude. There is no separate dated log tying my run to these specific files. The [report](report.md) therefore treats them as one set of scripted observations.
 
 ## Implementation and review
 
-Google Antigravity generated most of the lab code. Claude assisted with planning, debugging, test automation and drafts of the report and documentation. Codex edited the documentation and checked the saved results. The recorded runs came from this project team and its tools, with no independent assessment.
+Google Antigravity generated most of the lab code. Claude assisted with planning, debugging, test automation and drafts of the report and documentation. Codex checked the saved results, revised the documentation and implemented the subsequent approval step for agent saves. Codex ran the [five consent tests](../tests/test_save_consent.py) with synthetic notes and prepared the [offline AWS policy exercise](AWS_REVIEW.md). The recorded runs came from this project team and its tools, with no independent assessment.
 
 ## What the evidence supports
 
